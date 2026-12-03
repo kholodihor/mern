@@ -52,17 +52,13 @@ async function fetchDynamicRoutes(): Promise<SitemapEntry[]> {
 
     gallerySnapshot.forEach((doc) => {
       const data = doc.data() as DocumentData;
-      if (!data.slug) return;
+      const slug = data.slug;
+      if (typeof slug !== "string" || !slug) return;
 
-      // Clean up slug - ensure it doesn't start or end with a dash
-      let cleanSlug = data.slug;
-      if (typeof cleanSlug === "string") {
-        cleanSlug = cleanSlug.replace(/^-+/, "").replace(/-+$/, "");
-      }
-
-      // Skip invalid slugs
-      if (!cleanSlug || cleanSlug.length === 0) {
-        console.warn(`Skipping invalid gallery slug: ${data.slug}`);
+      // Gallery pages preserve leading hyphens in stored slugs.
+      const cleanSlug = slug.replace(/-+$/, "");
+      if (!cleanSlug) {
+        console.warn(`Skipping invalid gallery slug: ${slug}`);
         return;
       }
 
